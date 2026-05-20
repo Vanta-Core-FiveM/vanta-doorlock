@@ -1,4 +1,4 @@
-local QBCore = exports['qb-core']:GetCoreObject()
+local QBCore = exports['qb-core']:GetCoreObject({ 'Functions', 'Shared' })
 local PlayerData = QBCore.Functions.GetPlayerData()
 local isLoggedIn = LocalPlayer.state['isLoggedIn']
 local Config = Config
@@ -12,37 +12,37 @@ local doorData = {}
 
 -- Functions
 function Draw3DText(coords, str)
-    local onScreen, worldX, worldY = World3dToScreen2d(coords.x, coords.y, coords.z)
+	local onScreen, worldX, worldY = World3dToScreen2d(coords.x, coords.y, coords.z)
 	local camCoords = GetGameplayCamCoord()
 	local scale = 200 / (GetGameplayCamFov() * #(camCoords - coords))
-    if onScreen then
-        SetTextScale(1.0, 0.5 * scale)
-        SetTextFont(4)
-        SetTextColour(255, 255, 255, 255)
-        SetTextEdge(2, 0, 0, 0, 150)
+	if onScreen then
+		SetTextScale(1.0, 0.5 * scale)
+		SetTextFont(4)
+		SetTextColour(255, 255, 255, 255)
+		SetTextEdge(2, 0, 0, 0, 150)
 		SetTextProportional(1)
 		SetTextOutline()
 		SetTextCentre(1)
-        BeginTextCommandDisplayText("STRING")
-        AddTextComponentSubstringPlayerName(str)
-        EndTextCommandDisplayText(worldX, worldY)
-    end
+		BeginTextCommandDisplayText('STRING')
+		AddTextComponentSubstringPlayerName(str)
+		EndTextCommandDisplayText(worldX, worldY)
+	end
 end
 
 local function raycastWeapon()
-    local offset = GetOffsetFromEntityInWorldCoords(GetCurrentPedWeaponEntityIndex(playerPed), 0, 0, -0.01)
-    local direction = GetGameplayCamRot()
-    direction = vec2(direction.x * math.pi / 180.0, direction.z * math.pi / 180.0)
-    local num = math.abs(math.cos(direction.x))
-    direction = vec3((-math.sin(direction.y) * num), (math.cos(direction.y) * num), math.sin(direction.x))
-    local destination = vec3(offset.x + direction.x * 30, offset.y + direction.y * 30, offset.z + direction.z * 30)
+	local offset = GetOffsetFromEntityInWorldCoords(GetCurrentPedWeaponEntityIndex(playerPed), 0, 0, -0.01)
+	local direction = GetGameplayCamRot()
+	direction = vec2(direction.x * math.pi / 180.0, direction.z * math.pi / 180.0)
+	local num = math.abs(math.cos(direction.x))
+	direction = vec3((-math.sin(direction.y) * num), (math.cos(direction.y) * num), math.sin(direction.x))
+	local destination = vec3(offset.x + direction.x * 30, offset.y + direction.y * 30, offset.z + direction.z * 30)
 	local hit, entityHit, result
-    local rayHandle = StartShapeTestLosProbe(offset, destination, -1, playerPed, 0)
-    repeat
-        result, hit, _, _, entityHit = GetShapeTestResult(rayHandle)
-        Wait(0)
-    until result ~= 1
-    if GetEntityType(entityHit) == 3 then return hit, entityHit else return false, 0 end
+	local rayHandle = StartShapeTestLosProbe(offset, destination, -1, playerPed, 0)
+	repeat
+		result, hit, _, _, entityHit = GetShapeTestResult(rayHandle)
+		Wait(0)
+	until result ~= 1
+	if GetEntityType(entityHit) == 3 then return hit, entityHit else return false, 0 end
 end
 
 local function RotationToDirection(rotation)
@@ -62,7 +62,7 @@ local function RotationToDirection(rotation)
 end
 
 local function RayCastGamePlayCamera(distance)
-    local cameraRotation = GetGameplayCamRot()
+	local cameraRotation = GetGameplayCamRot()
 	local cameraCoord = GetGameplayCamCoord()
 	local direction = RotationToDirection(cameraRotation)
 	local destination =
@@ -77,15 +77,15 @@ end
 
 
 local function setTextCoords(data)
-    local minDimension, maxDimension = GetModelDimensions(data.objName or data.objHash)
-    local dimensions = maxDimension - minDimension
-    local dx, dy = tonumber(dimensions.x), tonumber(dimensions.y)
-    if dy <= -1 or dy >= 1 then dx = dy end
-    if data.fixText then
-        return GetOffsetFromEntityInWorldCoords(data.object, dx / 2, 0, 0)
-    else
-        return GetOffsetFromEntityInWorldCoords(data.object, -dx / 2, 0, 0)
-    end
+	local minDimension, maxDimension = GetModelDimensions(data.objName or data.objHash)
+	local dimensions = maxDimension - minDimension
+	local dx, dy = tonumber(dimensions.x), tonumber(dimensions.y)
+	if dy <= -1 or dy >= 1 then dx = dy end
+	if data.fixText then
+		return GetOffsetFromEntityInWorldCoords(data.object, dx / 2, 0, 0)
+	else
+		return GetOffsetFromEntityInWorldCoords(data.object, -dx / 2, 0, 0)
+	end
 end
 
 local function getTextCoords(door)
@@ -103,7 +103,7 @@ end
 local function displayNUIText(text)
 	local color = Config.ChangeColor and (closestDoor.data.locked and Config.LockedColor or Config.UnlockedColor) or Config.DefaultColor
 	SendNUIMessage({
-		type = "setDoorText",
+		type = 'setDoorText',
 		enable = true,
 		text = text,
 		color = color
@@ -126,14 +126,14 @@ end
 
 local function hideNUI()
 	SendNUIMessage({
-		type = "setDoorText",
+		type = 'setDoorText',
 		enable = false
 	})
 	Wait(1)
 end
 
 local function playSound(door, src, enableSounds)
-    if not Config.EnableSounds or not enableSounds then return end
+	if not Config.EnableSounds or not enableSounds then return end
 	local origin
 	if src and src ~= playerPed then src = NetworkGetEntityFromNetworkId(src) end
 	if not src then origin = door.textCoords elseif src == playerPed then origin = playerCoords else origin = NetworkGetPlayerCoords(src) end
@@ -141,11 +141,11 @@ local function playSound(door, src, enableSounds)
 	if distance < 10 then
 		if not door.audioLock then
 			if door.audioRemote then
-				door.audioLock = {['file'] = 'button-remote.ogg', ['volume'] = 0.08}
-				door.audioUnlock = {['file'] = 'button-remote.ogg', ['volume'] = 0.08}
+				door.audioLock = { ['file'] = 'button-remote.ogg', ['volume'] = 0.08 }
+				door.audioUnlock = { ['file'] = 'button-remote.ogg', ['volume'] = 0.08 }
 			else
-				door.audioLock = {['file'] = 'door-bolt-4.ogg', ['volume'] = 0.1}
-				door.audioUnlock = {['file'] = 'door-bolt-4.ogg', ['volume'] = 0.1}
+				door.audioLock = { ['file'] = 'door-bolt-4.ogg', ['volume'] = 0.1 }
+				door.audioUnlock = { ['file'] = 'door-bolt-4.ogg', ['volume'] = 0.1 }
 			end
 		end
 		local sfx_level = GetProfileSetting(300)
@@ -162,31 +162,30 @@ end
 local function doorAnim()
 	if not Config.EnableAnimation then return end
 	CreateThread(function()
-		loadAnimDict("anim@heists@keycard@")
-        TaskPlayAnim(playerPed, "anim@heists@keycard@", "exit", 8.0, 1.0, -1, 48, 0, 0, 0, 0)
-        Wait(550)
-        ClearPedTasks(playerPed)
-    end)
+		loadAnimDict('anim@heists@keycard@')
+		TaskPlayAnim(playerPed, 'anim@heists@keycard@', 'exit', 8.0, 1.0, -1, 48, 0, 0, 0, 0)
+		Wait(550)
+		ClearPedTasks(playerPed)
+	end)
 end
 
 local function updateDoors(specificDoor)
 	if #(playerCoords - lastCoords) > 30 then Wait(1000) end
-    playerCoords = GetEntityCoords(playerPed)
-    for doorID, data in pairs(Config.DoorList) do
-        if not specificDoor or doorID == specificDoor then
-            if data.doors then
+	playerCoords = GetEntityCoords(playerPed)
+	for doorID, data in pairs(Config.DoorList) do
+		if not specificDoor or doorID == specificDoor then
+			if data.doors then
 				if not data.doorType then data.doorType = 'double' end
-                for k, v in pairs(data.doors) do
-                    if #(playerCoords - v.objCoords) < 30 then
-
-						if data.doorType == "doublesliding" then
+				for k, v in pairs(data.doors) do
+					if #(playerCoords - v.objCoords) < 30 then
+						if data.doorType == 'doublesliding' then
 							v.object = GetClosestObjectOfType(v.objCoords.x, v.objCoords.y, v.objCoords.z, 5.0, v.objName or v.objHash, false, false, false)
 						else
 							v.object = GetClosestObjectOfType(v.objCoords.x, v.objCoords.y, v.objCoords.z, 1.0, v.objName or v.objHash, false, false, false)
 						end
-                        if v.object and v.object ~= 0 then
-                            v.doorHash = 'door_'..doorID..'_'..k
-                            if not IsDoorRegisteredWithSystem(v.doorHash) then
+						if v.object and v.object ~= 0 then
+							v.doorHash = 'door_' .. doorID .. '_' .. k
+							if not IsDoorRegisteredWithSystem(v.doorHash) then
 								local objCoords = GetEntityCoords(v.object)
 								local objHeading = GetEntityHeading(v.object)
 								local hasHeading = v.objYaw or v.objHeading or false
@@ -199,32 +198,32 @@ local function updateDoors(specificDoor)
 										v.objHeading = v.objHeading and objHeading or nil
 									end
 								end
-                                AddDoorToSystem(v.doorHash, v.objName or v.objHash, v.objCoords.x, v.objCoords.y, v.objCoords.z, false, false, false)
-                                nearbyDoors[doorID] = true
-                                if data.locked then
+								AddDoorToSystem(v.doorHash, v.objName or v.objHash, v.objCoords.x, v.objCoords.y, v.objCoords.z, false, false, false)
+								nearbyDoors[doorID] = true
+								if data.locked then
 									DoorSystemSetDoorState(v.doorHash, 4, false, false)
 									DoorSystemSetDoorState(v.doorHash, 1, false, false)
-                                else
-                                    DoorSystemSetDoorState(v.doorHash, 0, false, false)
-                                end
-                            end
-                        end
-                    elseif v.object then
+								else
+									DoorSystemSetDoorState(v.doorHash, 0, false, false)
+								end
+							end
+						end
+					elseif v.object then
 						RemoveDoorFromSystem(v.doorHash)
 						nearbyDoors[doorID] = nil
 					end
-                end
-            elseif not data.doors then
+				end
+			elseif not data.doors then
 				if not data.doorType then data.doorType = 'door' end
-                if #(playerCoords - data.objCoords) < 30 then
-                    if data.doorType == "sliding" or data.doorType == "garage" then
+				if #(playerCoords - data.objCoords) < 30 then
+					if data.doorType == 'sliding' or data.doorType == 'garage' then
 						data.object = GetClosestObjectOfType(data.objCoords.x, data.objCoords.y, data.objCoords.z, 5.0, data.objName or data.objHash, false, false, false)
 					else
-                        data.object = GetClosestObjectOfType(data.objCoords.x, data.objCoords.y, data.objCoords.z, 1.0, data.objName or data.objHash, false, false, false)
-                    end
-                    if data.object and data.object ~= 0 then
-                        data.doorHash = 'door_'..doorID
-                        if not IsDoorRegisteredWithSystem(data.doorHash) then
+						data.object = GetClosestObjectOfType(data.objCoords.x, data.objCoords.y, data.objCoords.z, 1.0, data.objName or data.objHash, false, false, false)
+					end
+					if data.object and data.object ~= 0 then
+						data.doorHash = 'door_' .. doorID
+						if not IsDoorRegisteredWithSystem(data.doorHash) then
 							local objCoords = GetEntityCoords(data.object)
 							local objHeading = GetEntityHeading(data.object)
 							local hasHeading = data.objYaw or data.objHeading or false
@@ -238,54 +237,54 @@ local function updateDoors(specificDoor)
 								end
 							end
 							data.objCoords = GetEntityCoords(data.object)
-                            AddDoorToSystem(data.doorHash, data.objName or data.objHash, data.objCoords.x, data.objCoords.y, data.objCoords.z, false, false, false)
-                            nearbyDoors[doorID] = true
-                            if data.locked then
-                                DoorSystemSetDoorState(data.doorHash, 4, false, false)
+							AddDoorToSystem(data.doorHash, data.objName or data.objHash, data.objCoords.x, data.objCoords.y, data.objCoords.z, false, false, false)
+							nearbyDoors[doorID] = true
+							if data.locked then
+								DoorSystemSetDoorState(data.doorHash, 4, false, false)
 								DoorSystemSetDoorState(data.doorHash, 1, false, false)
-                            else
-                                DoorSystemSetDoorState(data.doorHash, 0, false, false)
-                            end
-                        end
-                    end
-                elseif data.object then
+							else
+								DoorSystemSetDoorState(data.doorHash, 0, false, false)
+							end
+						end
+					end
+				elseif data.object then
 					RemoveDoorFromSystem(data.doorHash)
 					nearbyDoors[doorID] = nil
 				end
-            end
-            -- set text coords
-            if not data.setText and data.doors then
-                for k, v in pairs(data.doors) do
-                    if k == 1 and DoesEntityExist(v.object) then
-                        data.textCoords = v.objCoords
-                    elseif k == 2 and DoesEntityExist(v.object) and data.textCoords then
-                        local textDistance = data.textCoords - v.objCoords
-                        data.textCoords = data.textCoords - (textDistance / 2)
-                        data.setText = true
-                    end
-                    if k == 2 and data.textCoords and (data.doorType == "sliding" or data.doorType == "garage") then
-                        if GetEntityHeightAboveGround(v.object) < 1 then
-                            data.textCoords = vec3(data.textCoords.x, data.textCoords.y, data.textCoords.z + 1.2)
-                        end
-                    end
-                end
-            elseif not data.setText and not data.doors and DoesEntityExist(data.object) then
-                if data.doorType == "garage" then
-                    data.textCoords = data.objCoords
-                    data.setText = true
-                else
-                    data.textCoords = setTextCoords(data)
-                    data.setText = true
-                end
-                if data.doorType == "sliding" or data.doorType == "garage" then
-                    if GetEntityHeightAboveGround(data.object) < 1 then
-                        data.textCoords = vec3(data.textCoords.x, data.textCoords.y, data.textCoords.z + 1.6)
-                    end
-                end
-            end
-        end
-    end
-    lastCoords = playerCoords
+			end
+			-- set text coords
+			if not data.setText and data.doors then
+				for k, v in pairs(data.doors) do
+					if k == 1 and DoesEntityExist(v.object) then
+						data.textCoords = v.objCoords
+					elseif k == 2 and DoesEntityExist(v.object) and data.textCoords then
+						local textDistance = data.textCoords - v.objCoords
+						data.textCoords = data.textCoords - (textDistance / 2)
+						data.setText = true
+					end
+					if k == 2 and data.textCoords and (data.doorType == 'sliding' or data.doorType == 'garage') then
+						if GetEntityHeightAboveGround(v.object) < 1 then
+							data.textCoords = vec3(data.textCoords.x, data.textCoords.y, data.textCoords.z + 1.2)
+						end
+					end
+				end
+			elseif not data.setText and not data.doors and DoesEntityExist(data.object) then
+				if data.doorType == 'garage' then
+					data.textCoords = data.objCoords
+					data.setText = true
+				else
+					data.textCoords = setTextCoords(data)
+					data.setText = true
+				end
+				if data.doorType == 'sliding' or data.doorType == 'garage' then
+					if GetEntityHeightAboveGround(data.object) < 1 then
+						data.textCoords = vec3(data.textCoords.x, data.textCoords.y, data.textCoords.z + 1.6)
+					end
+				end
+			end
+		end
+	end
+	lastCoords = playerCoords
 end
 
 local function isAuthorized(door)
@@ -355,7 +354,8 @@ RegisterNetEvent('QBCore:Client:OnPlayerUnload', function()
 	PlayerData = {}
 end)
 
-RegisterNetEvent('QBCore:Player:SetPlayerData', function(val)
+RegisterNetEvent('QBCore:Client:OnPlayerUpdated', function(key, val)
+	if key ~= 'all' then return end
 	PlayerData = val
 end)
 
@@ -374,7 +374,7 @@ RegisterNetEvent('qb-doorlock:client:setState', function(serverId, doorID, state
 				if not IsDoorRegisteredWithSystem(v.doorHash) then return end
 				v.currentHeading = GetEntityHeading(v.object)
 				v.doorState = DoorSystemGetDoorState(v.doorHash)
-				if current.doorType == "doublesliding" then
+				if current.doorType == 'doublesliding' then
 					DoorSystemSetAutomaticRate(v.doorHash, v.doorRate or 1.0, false, false)
 					if current.locked then
 						DoorSystemSetDoorState(v.doorHash, 1, false, false)
@@ -414,7 +414,7 @@ RegisterNetEvent('qb-doorlock:client:setState', function(serverId, doorID, state
 			if not current.doorType then current.doorType = 'door' end
 			current.currentHeading = GetEntityHeading(current.object)
 			current.doorState = DoorSystemGetDoorState(current.doorHash)
-			if current.doorType == "sliding" or current.doorType == "garage" then
+			if current.doorType == 'sliding' or current.doorType == 'garage' then
 				DoorSystemSetAutomaticRate(current.doorHash, current.doorRate or 1.0, false, false)
 				if current.locked then
 					DoorSystemSetDoorState(current.doorHash, 1, false, false)
@@ -446,40 +446,40 @@ RegisterNetEvent('qb-doorlock:client:setState', function(serverId, doorID, state
 end)
 
 RegisterNetEvent('lockpicks:UseLockpick', function(isAdvanced)
-    if not closestDoor.data or not next(closestDoor.data) or PlayerData.metadata['isdead'] or PlayerData.metadata['ishandcuffed'] or (not closestDoor.data.pickable and not closestDoor.data.lockpick) or not closestDoor.data.locked then
-        return
-    end
+	if not closestDoor.data or not next(closestDoor.data) or PlayerData.metadata['isdead'] or PlayerData.metadata['ishandcuffed'] or (not closestDoor.data.pickable and not closestDoor.data.lockpick) or not closestDoor.data.locked then
+		return
+	end
 
-    local difficulty = isAdvanced and 'easy' or 'medium' -- Use 'easy' difficulty for advanced lockpicks, medium for others
-    local success = exports['qb-minigames']:Skillbar(difficulty)
-    if success then
-        QBCore.Functions.Notify(Lang:t("success.lockpick_success"), 'success', 2500)
-        -- Determine which coordinates to face based on door data
-        local coordsToFace = closestDoor.data.doors and closestDoor.data.doors[1].objCoords or closestDoor.data.objCoords
-        TaskTurnPedToFaceCoord(playerPed, coordsToFace.x, coordsToFace.y, coordsToFace.z, 0)
-        -- Wait for the ped to turn towards the door
-        Wait(300)
-        local count = 0
-        while GetIsTaskActive(playerPed, 225) and count < 150 do
-            Wait(10)
-            count = count + 1
-        end
-        Wait(1800)
-        -- Unlock the door
-        TriggerServerEvent('qb-doorlock:server:updateState', closestDoor.id, false, false, true, false)
-    else
-        QBCore.Functions.Notify(Lang:t("error.lockpick_fail"), 'error', 2500)
-        if isAdvanced then
-            local chanceToRemove = math.random(1,100) <= 17
-            if chanceToRemove then
-                TriggerServerEvent("qb-doorlock:server:removeLockpick", "advancedlockpick")
-                TriggerEvent('qb-inventory:client:ItemBox', QBCore.Shared.Items["advancedlockpick"], "remove")
-            end
-        else
-            TriggerServerEvent("qb-doorlock:server:removeLockpick", "lockpick")
-            TriggerEvent('qb-inventory:client:ItemBox', QBCore.Shared.Items["lockpick"], "remove")
-        end
-    end
+	local difficulty = isAdvanced and 'easy' or 'medium' -- Use 'easy' difficulty for advanced lockpicks, medium for others
+	local success = exports['qb-minigames']:Skillbar(difficulty)
+	if success then
+		QBCore.Functions.Notify(Lang:t('success.lockpick_success'), 'success', 2500)
+		-- Determine which coordinates to face based on door data
+		local coordsToFace = closestDoor.data.doors and closestDoor.data.doors[1].objCoords or closestDoor.data.objCoords
+		TaskTurnPedToFaceCoord(playerPed, coordsToFace.x, coordsToFace.y, coordsToFace.z, 0)
+		-- Wait for the ped to turn towards the door
+		Wait(300)
+		local count = 0
+		while GetIsTaskActive(playerPed, 225) and count < 150 do
+			Wait(10)
+			count = count + 1
+		end
+		Wait(1800)
+		-- Unlock the door
+		TriggerServerEvent('qb-doorlock:server:updateState', closestDoor.id, false, false, true, false)
+	else
+		QBCore.Functions.Notify(Lang:t('error.lockpick_fail'), 'error', 2500)
+		if isAdvanced then
+			local chanceToRemove = math.random(1, 100) <= 17
+			if chanceToRemove then
+				TriggerServerEvent('qb-doorlock:server:removeLockpick', 'advancedlockpick')
+				TriggerEvent('qb-inventory:client:ItemBox', QBCore.Shared.Items['advancedlockpick'], 'remove')
+			end
+		else
+			TriggerServerEvent('qb-doorlock:server:removeLockpick', 'lockpick')
+			TriggerEvent('qb-inventory:client:ItemBox', QBCore.Shared.Items['lockpick'], 'remove')
+		end
+	end
 end)
 
 RegisterNetEvent('qb-doorlock:client:addNewDoor', function()
@@ -487,111 +487,114 @@ RegisterNetEvent('qb-doorlock:client:addNewDoor', function()
 	hideNUI()
 	if not Config.SaveDoorDialog then doorData = {} end
 	local dialog = exports['qb-input']:ShowInput({
-		header = Lang:t("general.newdoor_menu_title"),
-		submitText = Lang:t("general.submit_text"),
+		header = Lang:t('general.newdoor_menu_title'),
+		submitText = Lang:t('general.submit_text'),
 		inputs = {
 			{
-				text = Lang:t("general.configfile_title"),
-				name = "configfile",
-				type = "text",
+				text = Lang:t('general.configfile_title'),
+				name = 'configfile',
+				type = 'text',
 				isRequired = true,
 				default = Config.SaveDoorDialog and doorData.configfile,
 			},
 			{
-				text = Lang:t("general.dooridentifier_title"),
-				name = "dooridentifier",
-				type = "text",
+				text = Lang:t('general.dooridentifier_title'),
+				name = 'dooridentifier',
+				type = 'text',
 				isRequired = true,
 				default = Config.SaveDoorDialog and doorData.dooridentifier,
 			},
 			{
-				text = Lang:t("general.doorlabel_title"),
-				name = "doorlabel",
-				type = "text",
+				text = Lang:t('general.doorlabel_title'),
+				name = 'doorlabel',
+				type = 'text',
 				isRequired = false,
 				default = Config.SaveDoorDialog and doorData.doorlabel,
 			},
 			{
-				text = Lang:t("general.doortype_title"),
-				name = "doortype",
-				type = "select",
+				text = Lang:t('general.doortype_title'),
+				name = 'doortype',
+				type = 'select',
 				options = {
-					{ value = "door", text = Lang:t("general.doortype_door") },
-					{ value = "double", text = Lang:t("general.doortype_double") },
-					{ value = "sliding", text = Lang:t("general.doortype_sliding") },
-					{ value = "doublesliding", text = Lang:t("general.doortype_doublesliding") },
-					{ value = "garage", text = Lang:t("general.doortype_garage") }
+					{ value = 'door',          text = Lang:t('general.doortype_door') },
+					{ value = 'double',        text = Lang:t('general.doortype_double') },
+					{ value = 'sliding',       text = Lang:t('general.doortype_sliding') },
+					{ value = 'doublesliding', text = Lang:t('general.doortype_doublesliding') },
+					{ value = 'garage',        text = Lang:t('general.doortype_garage') }
 				},
 				default = Config.SaveDoorDialog and doorData.doortype,
 			},
 			{
-				text = Lang:t("general.job_authorisation_menu"),
-				name = "job",
-				type = "text",
+				text = Lang:t('general.job_authorisation_menu'),
+				name = 'job',
+				type = 'text',
 				isRequired = false,
 				default = Config.SaveDoorDialog and doorData.job,
 			},
 			{
-				text = Lang:t("general.jobGrade_authorisation_menu"),
-				name = "jobGrade",
-				type = "number",
+				text = Lang:t('general.jobGrade_authorisation_menu'),
+				name = 'jobGrade',
+				type = 'number',
 				isRequired = false,
 				default = Config.SaveDoorDialog and doorData.jobGrade,
 			},
 			{
-				text = Lang:t("general.gang_authorisation_menu"),
-				name = "gang",
-				type = "text",
+				text = Lang:t('general.gang_authorisation_menu'),
+				name = 'gang',
+				type = 'text',
 				isRequired = false,
 				default = Config.SaveDoorDialog and doorData.gang,
 			},
 			{
-				text = Lang:t("general.gangGrade_authorisation_menu"),
-				name = "gangGrade",
-				type = "number",
+				text = Lang:t('general.gangGrade_authorisation_menu'),
+				name = 'gangGrade',
+				type = 'number',
 				isRequired = false,
 				default = Config.SaveDoorDialog and doorData.gangGrade,
 			},
 			{
-				text = Lang:t("general.citizenid_authorisation_menu"),
-				name = "cid",
-				type = "text",
+				text = Lang:t('general.citizenid_authorisation_menu'),
+				name = 'cid',
+				type = 'text',
 				isRequired = false,
 				default = Config.SaveDoorDialog and doorData.cid,
 			},
 			{
-				text = Lang:t("general.item_authorisation_menu"),
-				name = "item",
-				type = "text",
+				text = Lang:t('general.item_authorisation_menu'),
+				name = 'item',
+				type = 'text',
 				isRequired = false,
 				default = Config.SaveDoorDialog and doorData.item,
 			},
 			{
-				text = Lang:t("general.distance_menu"),
-				name = "distance",
-				type = "number",
+				text = Lang:t('general.distance_menu'),
+				name = 'distance',
+				type = 'number',
 				isRequired = true,
 				default = Config.SaveDoorDialog and doorData.distance,
 			},
 			{
-				text = "",
-				name = "checklock",
-				type = "checkbox",
+				text = '',
+				name = 'checklock',
+				type = 'checkbox',
 				options = {
-					{ value = "locked", text = Lang:t("general.locked_menu"), checked = (Config.SaveDoorDialog and doorData.locked) },
-					{ value = "pickable", text = Lang:t("general.pickable_menu"), checked = (Config.SaveDoorDialog and doorData.pickable == 'true') },
-					{ value = "cantunlock", text = Lang:t("general.cantunlock_menu"), checked = (Config.SaveDoorDialog and doorData.cantunlock == 'true') },
-					{ value = "hidelabel", text = Lang:t("general.hidelabel_menu"), checked = (Config.SaveDoorDialog and doorData.hidelabel == 'true') },
+					{ value = 'locked',     text = Lang:t('general.locked_menu'),     checked = (Config.SaveDoorDialog and doorData.locked) },
+					{ value = 'pickable',   text = Lang:t('general.pickable_menu'),   checked = (Config.SaveDoorDialog and doorData.pickable == 'true') },
+					{ value = 'cantunlock', text = Lang:t('general.cantunlock_menu'), checked = (Config.SaveDoorDialog and doorData.cantunlock == 'true') },
+					{ value = 'hidelabel',  text = Lang:t('general.hidelabel_menu'),  checked = (Config.SaveDoorDialog and doorData.hidelabel == 'true') },
 				}
 			}
 		}
 	})
-	if not dialog or not next(dialog) then canContinue = true return end
+	if not dialog or not next(dialog) then
+		canContinue = true
+		return
+	end
 	doorData = dialog
 
-	local identifier = doorData.configfile..'-'..doorData.dooridentifier
+	local identifier = doorData.configfile .. '-' .. doorData.dooridentifier
 	if Config.DoorList[identifier] then
-		QBCore.Functions.Notify((Lang:t("error.door_identifier_exists")):format(identifier), 'error')
+		QBCore.Functions.Notify((Lang:t('error.door_identifier_exists')):format(identifier), 'error')
 		canContinue = true
 		return
 	end
@@ -612,11 +615,11 @@ RegisterNetEvent('qb-doorlock:client:addNewDoor', function()
 	doorData.distance = tonumber(doorData.distance)
 	if doorData.doortype == 'door' or doorData.doortype == 'sliding' or doorData.doortype == 'garage' then
 		SendNUIMessage({
-			type = "setText",
-			aim = "block"
+			type = 'setText',
+			aim = 'block'
 		})
 		local heading, result, entityHit
-		local entity, coords, model= 0, 0, 0
+		local entity, coords, model = 0, 0, 0
 		while true do
 			if IsPlayerFreeAiming(PlayerId()) then
 				result, entityHit = raycastWeapon()
@@ -628,9 +631,9 @@ RegisterNetEvent('qb-doorlock:client:addNewDoor', function()
 					model = GetEntityModel(entity)
 					heading = GetEntityHeading(entity)
 					SendNUIMessage({
-						type = "setText",
-						aim = "none",
-						details = "block",
+						type = 'setText',
+						aim = 'none',
+						details = 'block',
 						coords = coords,
 						heading = heading,
 						hash = model
@@ -642,17 +645,25 @@ RegisterNetEvent('qb-doorlock:client:addNewDoor', function()
 		end
 		SetEntityDrawOutline(entity, false)
 		SendNUIMessage({
-			type = "setText",
-			aim = "none",
-			details = "none",
-			coords = "",
-			heading = "",
-			hash = ""
+			type = 'setText',
+			aim = 'none',
+			details = 'none',
+			coords = '',
+			heading = '',
+			hash = ''
 		})
-		if not model or model == 0 then QBCore.Functions.Notify(Lang:t("error.door_not_found"), 'error') canContinue = true return end
+		if not model or model == 0 then
+			QBCore.Functions.Notify(Lang:t('error.door_not_found'), 'error')
+			canContinue = true
+			return
+		end
 		result = DoorSystemFindExistingDoor(coords.x, coords.y, coords.z, model)
-		if result then QBCore.Functions.Notify(Lang:t("error.door_registered"), 'error') canContinue = true return end
-		doorData.doorHash = 'door_'..doorData.dooridentifier
+		if result then
+			QBCore.Functions.Notify(Lang:t('error.door_registered'), 'error')
+			canContinue = true
+			return
+		end
+		doorData.doorHash = 'door_' .. doorData.dooridentifier
 		AddDoorToSystem(doorData.doorHash, model, coords, false, false, false)
 		DoorSystemSetDoorState(doorData.doorHash, 4, false, false)
 		coords = GetEntityCoords(entity)
@@ -666,15 +677,15 @@ RegisterNetEvent('qb-doorlock:client:addNewDoor', function()
 		canContinue = true
 	else
 		local result, entityHit
-		local entity, coords, heading, model = {0, 0}, {0, 0}, {0, 0}, {0, 0}
+		local entity, coords, heading, model = { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }
 		for i = 1, 2 do
 			SendNUIMessage({
-				type = "setText",
-				aim = "block",
-				details = "none",
-				coords = "",
-				heading = "",
-				hash = ""
+				type = 'setText',
+				aim = 'block',
+				details = 'none',
+				coords = '',
+				heading = '',
+				hash = ''
 			})
 			while true do
 				if IsPlayerFreeAiming(PlayerId()) then
@@ -687,9 +698,9 @@ RegisterNetEvent('qb-doorlock:client:addNewDoor', function()
 						model[i] = GetEntityModel(entity[i])
 						heading[i] = GetEntityHeading(entity[i])
 						SendNUIMessage({
-							type = "setText",
-							aim = "none",
-							details = "block",
+							type = 'setText',
+							aim = 'none',
+							details = 'block',
 							coords = coords[i],
 							heading = heading[i],
 							hash = model[i]
@@ -704,25 +715,36 @@ RegisterNetEvent('qb-doorlock:client:addNewDoor', function()
 		SetEntityDrawOutline(entity[1], false)
 		SetEntityDrawOutline(entity[2], false)
 		SendNUIMessage({
-			type = "setText",
-			aim = "none",
-			details = "none",
-			coords = "",
-			heading = "",
-			hash = ""
+			type = 'setText',
+			aim = 'none',
+			details = 'none',
+			coords = '',
+			heading = '',
+			hash = ''
 		})
-		if not model[1] or model[1] == 0 or not model[2] or model[2] == 0 then QBCore.Functions.Notify(Lang:t("error.door_not_found"), 'error') return end
-		if entity[1] == entity[2] then QBCore.Functions.Notify(Lang:t("error.same_entity"), 'error') canContinue = true return end
+		if not model[1] or model[1] == 0 or not model[2] or model[2] == 0 then
+			QBCore.Functions.Notify(Lang:t('error.door_not_found'), 'error')
+			return
+		end
+		if entity[1] == entity[2] then
+			QBCore.Functions.Notify(Lang:t('error.same_entity'), 'error')
+			canContinue = true
+			return
+		end
 		doorData.doorHash = {}
 		for i = 1, 2 do
 			result = DoorSystemFindExistingDoor(coords[i].x, coords[i].y, coords[i].z, model[i])
-			if result then QBCore.Functions.Notify(Lang:t("error.door_registered"), 'error') canContinue = true return end
-			doorData.doorHash[i] = 'door_'..doorData.dooridentifier..'_'..i
+			if result then
+				QBCore.Functions.Notify(Lang:t('error.door_registered'), 'error')
+				canContinue = true
+				return
+			end
+			doorData.doorHash[i] = 'door_' .. doorData.dooridentifier .. '_' .. i
 			AddDoorToSystem(doorData.doorHash[i], model[i], coords[i], false, false, false)
-            DoorSystemSetDoorState(doorData.doorHash[i], 4, false, false)
-            coords[i] = GetEntityCoords(entity[i])
-            heading[i] = GetEntityHeading(entity[i])
-            RemoveDoorFromSystem(doorData.doorHash[i])
+			DoorSystemSetDoorState(doorData.doorHash[i], 4, false, false)
+			coords[i] = GetEntityCoords(entity[i])
+			heading[i] = GetEntityHeading(entity[i])
+			RemoveDoorFromSystem(doorData.doorHash[i])
 		end
 		doorData.entity = entity
 		doorData.coords = coords
@@ -751,7 +773,7 @@ RegisterCommand('toggledoorlock', function()
 	local distanceCheck = closestDoor.distance > (closestDoor.data.distance or closestDoor.data.maxDistance)
 	local unlockableCheck = (closestDoor.data.cantUnlock and closestDoor.data.locked)
 	local busyCheck = PlayerData.metadata['isdead'] or PlayerData.metadata['inlaststand'] or PlayerData.metadata['ishandcuffed']
-    if distanceCheck or unlockableCheck or busyCheck then return end
+	if distanceCheck or unlockableCheck or busyCheck then return end
 
 	playerPed = PlayerPedId()
 	local veh = GetVehiclePedIsIn(playerPed)
@@ -773,8 +795,8 @@ RegisterCommand('toggledoorlock', function()
 
 	TriggerServerEvent('qb-doorlock:server:updateState', closestDoor.id, locked, src, false, false, true, true) -- Broadcast new state of the door to everyone
 end, false)
-TriggerEvent("chat:removeSuggestion", "/toggledoorlock")
-RegisterKeyMapping('toggledoorlock', Lang:t("general.keymapping_description"), 'keyboard', 'E')
+TriggerEvent('chat:removeSuggestion', '/toggledoorlock')
+RegisterKeyMapping('toggledoorlock', Lang:t('general.keymapping_description'), 'keyboard', 'E')
 
 
 RegisterCommand('remotetriggerdoor', function()
@@ -787,7 +809,7 @@ RegisterCommand('remotetriggerdoor', function()
 		local canTrigger = door.remoteTrigger
 		local distance = #(raycastCoords - getTextCoords(door))
 
-		if canTrigger and (not nearestDoor or distance < nearestDoor.distance) and distance < math.max(door.distance,Config.RemoteTriggerMinDistance) then
+		if canTrigger and (not nearestDoor or distance < nearestDoor.distance) and distance < math.max(door.distance, Config.RemoteTriggerMinDistance) then
 			nearestDoor = {
 				data = door,
 				id = k,
@@ -815,13 +837,16 @@ RegisterCommand('remotetriggerdoor', function()
 
 	TriggerServerEvent('qb-doorlock:server:updateState', nearestDoor.id, not nearestDoor.data.locked, NetworkGetNetworkIdFromEntity(playerPed), false, false, true, true) -- Broadcast new state of the door to everyone
 end, false)
-TriggerEvent("chat:removeSuggestion", "/remotetriggerdoor")
-RegisterKeyMapping('remotetriggerdoor', Lang:t("general.keymapping_remotetriggerdoor"), 'keyboard', 'H')
+TriggerEvent('chat:removeSuggestion', '/remotetriggerdoor')
+RegisterKeyMapping('remotetriggerdoor', Lang:t('general.keymapping_remotetriggerdoor'), 'keyboard', 'H')
 
 -- Threads
 
 CreateThread(function()
-	if Config.PersistentDoorStates and isLoggedIn then Wait(1000) SetupDoors() end -- Required for pulling in door states properly from live ensures
+	if Config.PersistentDoorStates and isLoggedIn then
+		Wait(1000)
+		SetupDoors()
+	end -- Required for pulling in door states properly from live ensures
 
 	updateDoors()
 	HandleDoorDebug()
@@ -842,7 +867,7 @@ CreateThread(function()
 							distance = #(playerCoords - door.textCoords)
 							if distance < (closestDoor.distance or 15) then
 								if distance < (door.distance or door.maxDistance) then
-									closestDoor = {distance = distance, id = k, data = door}
+									closestDoor = { distance = distance, id = k, data = door }
 									sleep = 0
 								end
 							end
@@ -862,23 +887,23 @@ CreateThread(function()
 						closestDoor.distance = #(closestDoor.data.textCoords - playerCoords)
 						if closestDoor.distance < (closestDoor.data.distance or closestDoor.data.maxDistance) then
 							local authorized = isAuthorized(closestDoor.data)
-							local displayText = ""
+							local displayText = ''
 
 							if not closestDoor.data.hideLabel and Config.UseDoorLabelText and closestDoor.data.doorLabel then
 								displayText = closestDoor.data.doorLabel
 							else
 								if not closestDoor.data.locked and not authorized then
-									displayText = Lang:t("general.unlocked")
+									displayText = Lang:t('general.unlocked')
 								elseif not closestDoor.data.locked and authorized then
-									displayText = Lang:t("general.unlocked_button")
+									displayText = Lang:t('general.unlocked_button')
 								elseif closestDoor.data.locked and not authorized then
-									displayText = Lang:t("general.locked")
+									displayText = Lang:t('general.locked')
 								elseif closestDoor.data.locked and authorized then
-									displayText = Lang:t("general.locked_button")
+									displayText = Lang:t('general.locked_button')
 								end
 							end
 
-							if displayText ~= "" and (closestDoor.data.hideLabel == nil or not closestDoor.data.hideLabel) then displayNUIText(displayText) end
+							if displayText ~= '' and (closestDoor.data.hideLabel == nil or not closestDoor.data.hideLabel) then displayNUIText(displayText) end
 						else
 							hideNUI()
 							break
