@@ -1,57 +1,49 @@
 local Translations = {
-    error = {
-        lockpick_fail = "Failed",
-        door_not_found = "Did not receive a model hash, if the door is transparent, make sure you aim at the frame of the door",
-        same_entity = "Both doors can't be the same entity",
-        door_registered = "This door is already registered",
-        door_identifier_exists = "A door with this identifier already exists in the config. (%s)",
+    notify = {
+        no_access = 'You can\'t open this door',
+        cant_unlock = 'This door can\'t be unlocked from here',
+        pick_success = 'The lock gives way',
+        pick_fail = 'You failed to pick the lock',
+        pick_broke = 'Your lockpick broke',
+        ram_police_only = 'Only on-duty police can use the stormram',
+        ram_no_door = 'There is no locked door in front of you',
+        ram_done = 'The door is broken open',
     },
-    success = {
-        lockpick_success = "Success"
+    alert = {
+        lockpick = 'Someone is picking a lock',
+    },
+    progress = {
+        ramming = 'Ramming the door',
+        cancel_hint = 'X to stop',
+    },
+    target = {
+        lock = 'Lock door',
+        unlock = 'Unlock door',
+    },
+    creator = {
+        aim = 'Look at the door and press E (X to stop)',
+        aim_second = 'Now look at the second door and press E',
+        door_not_found = 'No door model there. If the door is see-through, aim at its frame',
+        same_entity = 'Both doors can\'t be the same',
+        door_registered = 'This door is already registered',
+        exists = 'A door with this identifier already exists (%{id})',
+        invalid = 'The door was not saved: %{reason}',
+        write_failed = 'The door could not be written to the config file',
+        saved = 'Door %{id} saved',
     },
     general = {
-        locked = "Locked",
-        unlocked = "Unlocked",
-        locked_button = "[E] - Locked",
-        unlocked_button = "[E] - Unlocked",
-        keymapping_description = "Interact with door locks",
-        keymapping_remotetriggerdoor = "Remote trigger a door",
-        locked_menu = "Locked",
-        pickable_menu = "Lockpickable",
-        cantunlock_menu = 'Cant Unlock',
-        hidelabel_menu = 'Hide Door Label',
-        distance_menu = "Max Distance",
-        item_authorisation_menu = "Item Authorsation",
-        citizenid_authorisation_menu = "CitizenID Authorisation",
-        gang_authorisation_menu = "Gang Authorisation",
-        job_authorisation_menu = "Job Authorisation",
-        jobGrade_authorisation_menu = "Job Grade (optional)",
-        gangGrade_authorisation_menu = "Gang Grade (optional)",
-        doortype_title = "Door Type",
-        doortype_door = "Single Door",
-        doortype_double = "Double Door",
-        doortype_sliding = "Single Sliding Door",
-        doortype_doublesliding = "Double Sliding Door",
-        doortype_garage = "Garage",
-        dooridentifier_title = "Unique Identifier",
-        doorlabel_title = "Door Label",
-        configfile_title = "Config File Name",
-        submit_text = "Submit",
-        newdoor_menu_title = "Add a new door",
-        newdoor_command_description = "Add a new door to the doorlock system",
-        doordebug_command_description = "Toggle debug mode",
-        warning = "Warning",
-        created_by = "created by",
-        warn_no_permission_newdoor = "%{player} (%{license}) tried to add a new door without permission (source: %{source})",
-        warn_no_authorisation = "%{player} (%{license}) attempted to open a door without authorisation (Sent: %{doorID})",
-        warn_wrong_doorid = "%{player} (%{license}) attempted to update invalid door (Sent: %{doorID})",
-        warn_wrong_state = "%{player} (%{license}) attempted to update to an invalid state (Sent: %{state})",
-        warn_wrong_doorid_type = "%{player} (%{license}) didn't send an appropriate doorID (Sent: %{doorID})",
-        warn_admin_privilege_used = "%{player} (%{license}) opened a door using admin privileges"
-    }
+        locked = 'Locked',
+        unlocked = 'Unlocked',
+        locked_button = '[E] Locked',
+        unlocked_button = '[E] Unlocked',
+        keymapping_description = 'Lock or unlock a door',
+        keymapping_remotetriggerdoor = 'Remote trigger a door',
+        newdoor_command_description = 'Add a new door to the doorlock system (admin)',
+        doordebug_command_description = 'Show door positions (admin)',
+    },
 }
 
-Lang = Locale:new({
+Lang = Lang or Locale:new({
     phrases = Translations,
     warnOnMissing = true
 })

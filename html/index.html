@@ -1,23 +1,62 @@
 <!DOCTYPE html>
-    <head>
-        <link href="style.css" rel="stylesheet" type="text/css"/>
-        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400&display=swap" rel="stylesheet"/>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.2.29/vue.global.prod.js"></script>
-    </head>
-
-    <body>
-        <div id="mainContainer">
-            <audio id="sounds"><source type="audio/ogg"></audio>
-            <div id="doorlock-container" :class="doorlockClassObject" :style="doorlockStyleObject">{{ doorText }}</div>
-            <div class="textInfo">
-                <p id="aim" style="display: none;">Aim at your desired door.<br>Press the left mouse button to confirm the selected door</p>
-                <div id="textDetails" style="display: none;">
-                    <p id="coords">Coordinates: {{ coords }}</p>
-                    <p id="heading">Heading: {{ heading }}</p>
-                    <p id="hash">Hash: {{ hash }}</p>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>vanta-doorlock</title>
+<link rel="stylesheet" href="vanta.css">
+<link rel="stylesheet" href="doorlock.css">
+</head>
+<body class="v-root">
+    <!-- Door creator (/newdoor, admins) -->
+    <div class="creator is-hidden" id="creator">
+        <form class="v-panel creator__body" id="creatorForm" autocomplete="off">
+            <div class="creator__head">
+                <span id="creatorIcon"></span>
+                <div><div class="v-eyebrow">Door lock</div><div class="v-title">Add a new door</div></div>
+                <button type="button" class="creator__x" data-close title="Close">×</button>
+            </div>
+            <div class="creator__grid">
+                <div class="v-field"><label for="f-configfile">Config file</label><input class="v-input" id="f-configfile" name="configfile" required pattern="[A-Za-z0-9_]{1,32}" placeholder="missionrow"></div>
+                <div class="v-field"><label for="f-dooridentifier">Identifier</label><input class="v-input" id="f-dooridentifier" name="dooridentifier" required pattern="[A-Za-z0-9_]{1,32}" placeholder="armory"></div>
+                <div class="v-field creator__wide"><label for="f-doorlabel">Label (optional)</label><input class="v-input" id="f-doorlabel" name="doorlabel" maxlength="48"></div>
+                <div class="v-field creator__wide"><label>Door type</label>
+                    <div class="v-segmented" id="doorTypes">
+                        <button type="button" data-type="door" aria-pressed="true">Single</button>
+                        <button type="button" data-type="double">Double</button>
+                        <button type="button" data-type="sliding">Sliding</button>
+                        <button type="button" data-type="doublesliding">Double sliding</button>
+                        <button type="button" data-type="garage">Garage</button>
+                    </div>
+                </div>
+                <div class="v-field"><label for="f-job">Job</label><input class="v-input" id="f-job" name="job" pattern="[A-Za-z0-9_]{0,32}" placeholder="police"></div>
+                <div class="v-field"><label for="f-jobGrade">Min. job grade</label><input class="v-input" id="f-jobGrade" name="jobGrade" type="number" min="0" max="100" step="1"></div>
+                <div class="v-field"><label for="f-gang">Gang</label><input class="v-input" id="f-gang" name="gang" pattern="[A-Za-z0-9_]{0,32}"></div>
+                <div class="v-field"><label for="f-gangGrade">Min. gang grade</label><input class="v-input" id="f-gangGrade" name="gangGrade" type="number" min="0" max="100" step="1"></div>
+                <div class="v-field"><label for="f-cid">Citizen ID</label><input class="v-input" id="f-cid" name="cid" pattern="[A-Za-z0-9]{0,16}"></div>
+                <div class="v-field"><label for="f-item">Item</label><input class="v-input" id="f-item" name="item" pattern="[A-Za-z0-9_]{0,50}"></div>
+                <div class="v-field"><label for="f-distance">Distance (m)</label><input class="v-input" id="f-distance" name="distance" type="number" min="0.5" max="30" step="0.5" value="2" required></div>
+                <div class="creator__checks creator__wide">
+                    <label><input type="checkbox" name="locked" checked> Locked</label>
+                    <label><input type="checkbox" name="pickable"> Lockpickable</label>
+                    <label><input type="checkbox" name="cantunlock"> Can&rsquo;t unlock</label>
+                    <label><input type="checkbox" name="hidelabel"> Hide label</label>
                 </div>
             </div>
+            <div class="creator__foot">
+                <button type="button" class="v-btn" data-close>Cancel</button>
+                <button type="submit" class="v-btn v-btn--primary">Pick the door</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Skill check (lockpicking), as in vanta-vehiclekeys -->
+    <div class="skill is-hidden" id="skill">
+        <div class="v-panel skill__body">
+            <div class="skill__head"><strong>Lockpicking</strong><small id="skillCount"></small></div>
+            <div class="skill__track"><i class="skill__zone" id="skillZone"></i><i class="skill__needle" id="skillNeedle"></i></div>
+            <p class="skill__hint">Press <kbd>E</kbd> or <kbd>Space</kbd> when the line is in the zone · <kbd>Esc</kbd> to stop</p>
         </div>
-        <script src="app.js" type="text/javascript"></script>
-    </body>
+    </div>
+    <script src="app.js"></script>
+</body>
 </html>
